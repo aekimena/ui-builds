@@ -24,6 +24,20 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      [
+        "expo-font",
+
+        {
+          "fonts": [
+            "./src/assets/fonts/OpenSans-Bold.ttf",
+            "src/assets/fonts/OpenSans-Light.ttf",
+            "src/assets/fonts/OpenSans-Medium.ttf",
+            "src/assets/fonts/OpenSans-SemiBold.ttf"
+          ]
+        }
+      ]
+    ]
   }
 }
