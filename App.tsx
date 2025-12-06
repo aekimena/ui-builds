@@ -12,6 +12,8 @@ const App = () => {
     OpenSansLight: require("./src/assets/fonts/OpenSans-Light.ttf"),
     OpenSansMedium: require("./src/assets/fonts/OpenSans-Medium.ttf"),
     OpenSansSemiBold: require("./src/assets/fonts/OpenSans-SemiBold.ttf"),
+    FederoRegular: require("./src/assets/fonts/Federo-Regular.ttf"),
+    PlayRegular: require("./src/assets/fonts/Play-Regular.ttf"),
   });
   if (!fontsLoaded) {
     return null; // or a splash/loading component

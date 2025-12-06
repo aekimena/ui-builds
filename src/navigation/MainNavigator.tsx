@@ -5,8 +5,8 @@ import ScreenNavigator from "./ScreenNavigator";
 import TabsNavigator from "./TabsNav__1";
 
 const MainNavigator = () => {
-  return <TabsNavigator />;
-  // return <ScreenNavigator />;
+  // return <TabsNavigator />;
+  return <ScreenNavigator />;
 };
 
 export default MainNavigator;

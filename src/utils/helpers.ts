@@ -191,3 +191,11 @@ export const getCurrentHour = (dateStr) => {
   // return sections.find((section) => section.hour === currentHour);
   return new Date(dateStr).getHours() === current.getHours();
 };
+
+export function formatCardNumber(value: string | number): string {
+  // Convert to string in case a number is passed
+  const strValue = String(value).replace(/\D/g, ""); // Remove non-digit characters
+
+  // Insert a space every 4 digits
+  return strValue.replace(/(.{4})/g, "$1 ").trim();
+}

@@ -75,15 +75,13 @@ const Tab4 = () => {
   return (
     <ScreenLayout backgroundColor={colors__1.primary100}>
       <View style={{ flex: 1 }}>
-        <Vspacer size={5} />
         <Header />
-
         <Vspacer size={15} />
         <View>
           <ScrollView
             horizontal
-            pagingEnabled
             showsHorizontalScrollIndicator={false}
+            pagingEnabled
           >
             {getCalendarGrid(2025, 10).map((week, index) => (
               <View style={styles.weekContainer} key={index}>
@@ -95,10 +93,7 @@ const Tab4 = () => {
                       }
                     }}
                     key={index2}
-                    style={{
-                      flex: 1,
-                      alignItems: "center",
-                    }}
+                    style={{ flex: 1, alignItems: "center" }}
                   >
                     {day && (
                       <>
@@ -113,9 +108,7 @@ const Tab4 = () => {
                                 : colors__1.textSecondary,
                           }}
                         />
-
                         <Vspacer size={5} />
-
                         <View key={index2} style={styles.dayContainer}>
                           <>
                             <View
@@ -165,17 +158,9 @@ const Tab4 = () => {
             {scheduleByHour.map((hourTime, index) => (
               <View
                 key={index}
-                style={{
-                  ...globalStyles.flexRow,
-                  alignItems: "flex-start",
-                }}
+                style={{ ...globalStyles.flexRow, alignItems: "flex-start" }}
               >
-                <View
-                  style={{
-                    width: 50,
-                    ...globalStyles.allCenter,
-                  }}
-                >
+                <View style={{ width: 50, ...globalStyles.allCenter }}>
                   <Text style={styles.leftTime}>
                     {extractHour(hourTime.hour) + "\n"}
                     <Text
@@ -191,10 +176,6 @@ const Tab4 = () => {
                 <View
                   style={{
                     ...styles.tasksRightBox,
-
-                    // borderColor: getCurrentHour(hourTime.hour)
-                    //   ? colors__1.primary
-                    //   : colors__1.primary100,
                     borderLeftColor:
                       index == 0 ? colors__1.primary : colors__1.primary100,
                   }}
@@ -204,13 +185,6 @@ const Tab4 = () => {
                       key={index2}
                       style={{
                         ...styles.taskHighlighter,
-
-                        // backgroundColor: [
-                        //   getCurrentHour(time.timeStart),
-                        //   getCurrentHour(time.timeEnd),
-                        // ].includes(true)
-                        //   ? colors__1.primary200
-                        //   : "transparent",
                         backgroundColor:
                           index2 == 1 && index == 0
                             ? colors__1.primary200
@@ -220,7 +194,6 @@ const Tab4 = () => {
                       <View
                         style={{
                           ...styles.taskHighlighterLeftIconContainer,
-
                           backgroundColor: time.color,
                         }}
                       >
@@ -230,9 +203,7 @@ const Tab4 = () => {
                         <LabelText
                           title={time.title}
                           numberOfLines={1}
-                          style={{
-                            ...globalStyles.font12Semibold,
-                          }}
+                          style={{ ...globalStyles.font12Semibold }}
                         />
                         <Vspacer size={2} />
                         <LabelText

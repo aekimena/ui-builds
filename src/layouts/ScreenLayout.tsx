@@ -24,7 +24,7 @@ export const ScreenLayout = ({
       <StatusBar
         translucent={translucent}
         backgroundColor={statusBarBackgroundColor || "transparent"}
-        barStyle="dark-content"
+        barStyle="light-content"
       />
       <View style={{ marginTop: StatusBar?.currentHeight || 20 }} />
       {children}

@@ -3,477 +3,502 @@ import {
   Image,
   Pressable,
   ScrollView,
-  StatusBar,
   StyleSheet,
+  Text,
   View,
 } from "react-native";
-import React from "react";
-import { LinearGradient } from "expo-linear-gradient";
+import React, { useState } from "react";
+import { ScreenLayout } from "../layouts/ScreenLayout";
 import { Vspacer } from "../components/spacer/Vspacer";
 import { globalStyles } from "../constants/styles";
 import { LabelText } from "../components/textComponents/LabelText";
-import { colors } from "../constants/colors";
-import Fontisto from "@expo/vector-icons/Fontisto";
+import AntDesign from "@expo/vector-icons/AntDesign";
 import Entypo from "@expo/vector-icons/Entypo";
-import { imageIcons } from "../assets/images";
-import Ionicons from "@expo/vector-icons/Ionicons";
 import Feather from "@expo/vector-icons/Feather";
-import BottomSheet, { BottomSheetView } from "@gorhom/bottom-sheet";
-import {
-  capitalizeFirstLetter,
-  extractTime,
-  maskLastFour,
-} from "../utils/helpers";
+import { BlurView } from "expo-blur";
+import { imageIcons } from "../assets/images";
+import { formatCardNumber, maskString } from "../utils/helpers";
 
-const USER = {
-  name: "John Smith",
-  image: "https://www.loremfaces.net/96/id/2.jpg",
+const inScreenColors = {
+  background: "#24262A",
+  textPrimary: "#fff",
+  textSecondary: "#999",
+  iconSecondary: "#999",
+  iconPrimary: "#fff",
+  card: "#3D4147",
+  primary: "#4D9FFF",
+  positive: "#4CCB72",
 };
 
-const screenColors = {
-  card: "#fff",
-  error: "#ff0707",
-  textSecondary: "#424546",
-  grey: "#ecf0e1",
-  lightGrey: "#f5f5f5",
-};
+const screenW = Dimensions.get("window").width;
 
-const screenWidth = Dimensions.get("window").width;
+const LEFT_CIRCLE_SIZE = (screenW - 15) * 0.5;
+const RIGHT_CIRCLE_SIZE = (screenW - 15) * 0.6;
+const BALANCE = 6421.52;
+const CARD_NUMBER = 6753779087547745;
 
-const cards = [
+const filterBtns = ["Period", "Amount", "Product", "Type"];
+
+export const transactions = [
   {
     id: "1",
-    currency: "US Dollar",
-    balance: 40500.8,
-    accountNumber: 23456789564,
-    expiryDate: "02/30",
-    cardType: "visa",
-    symbol: "$",
-    flag: "https://static.vecteezy.com/system/resources/previews/000/532/212/original/vector-united-states-of-america-flag-usa-flag-america-flag-background.jpg",
+    title: "ATM, 375 Canal St",
+    date: "2025-03-23",
+    amount: 300,
+    type: "debit",
+    category: "Cash Withdrawal",
   },
   {
     id: "2",
-    currency: "Japanese Yen",
-    balance: 10546.8,
-    accountNumber: 23456789564,
-    expiryDate: "02/30",
-    cardType: "mastercard",
-    symbol: "¥",
-    flag: "https://cliparts.co/cliparts/pc5/ded/pc5dedXc9.png",
+    title: "Coorg Trip",
+    date: "2025-03-23",
+    amount: 513,
+    type: "debit",
+    category: "Travel",
+  },
+  {
+    id: "3",
+    title: "Burger King",
+    date: "2025-03-22",
+    amount: 1342,
+    type: "debit",
+    category: "Food",
+  },
+  {
+    id: "4",
+    title: "Salary Deposit",
+    date: "2025-03-21",
+    amount: 6421.52,
+    type: "credit",
+    category: "Income",
+  },
+  {
+    id: "5",
+    title: "Netflix Subscription",
+    date: "2025-03-21",
+    amount: 15,
+    type: "debit",
+    category: "Entertainment",
+  },
+  {
+    id: "6",
+    title: "Amazon Purchase",
+    date: "2025-03-20",
+    amount: 249,
+    type: "debit",
+    category: "Shopping",
+  },
+  {
+    id: "7",
+    title: "Zara Clothing",
+    date: "2025-03-20",
+    amount: 89,
+    type: "debit",
+    category: "Shopping",
+  },
+  {
+    id: "8",
+    title: "Electricity Bill",
+    date: "2025-03-19",
+    amount: 72,
+    type: "debit",
+    category: "Utilities",
+  },
+  {
+    id: "9",
+    title: "PayPal Transfer",
+    date: "2025-03-19",
+    amount: 210,
+    type: "credit",
+    category: "Transfer",
+  },
+  {
+    id: "10",
+    title: "Uber Ride",
+    date: "2025-03-18",
+    amount: 34,
+    type: "debit",
+    category: "Transport",
   },
 ];
 
-const transactions = [
-  {
-    id: "txn_001",
-    type: "transfer",
-    amount: 75.5,
-    currency: "USD",
-    status: "completed",
-    sender: "user_102",
-    receiver: "user_209",
-    description: "John",
-    date: "2025-10-18T09:45:00Z",
-  },
+const UiScreen__2 = () => {
+  const [currentIndex, setCurrentIndex] = useState(0);
 
-  {
-    id: "txn_004",
-    type: "transfer",
-    amount: 200.0,
-    currency: "USD",
-    status: "pending",
-    sender: "user_102",
-    receiver: "user_502",
-    description: "Mike",
-    date: "2025-10-18T10:15:00Z",
-  },
-];
+  const getTotalForDay = (targetDate) => {
+    const total = transactions
+      .filter((t) => t.date === targetDate)
+      .reduce((sum, t) => {
+        const value = t.type === "debit" ? -t.amount : t.amount;
+        return sum + value;
+      }, 0);
 
-const HomeScreen = () => {
-  const bottomSheetRef = React.useRef<BottomSheet>(null);
+    // If negative, place minus before dollar sign
+    if (total < 0) {
+      return `-$ ${Math.abs(total)}`;
+    }
+
+    return `$ ${total}`;
+  };
   return (
-    <View style={{ flex: 1, backgroundColor: "#fff" }}>
-      <StatusBar
-        translucent
-        backgroundColor={"transparent"}
-        barStyle="dark-content"
-      />
-
-      <LinearGradient
-        colors={["#FAFAF7", "#F1F2EC"]}
-        start={{ x: 0.5, y: 0 }}
-        end={{ x: 0.5, y: 1 }}
-        style={styles.container}
-      >
-        {/* header */}
-        <Vspacer size={35} />
-        <View style={{ paddingHorizontal: 20, ...globalStyles.flexRow }}>
-          <View style={{ flex: 1, ...globalStyles.flexRow, gap: 10 }}>
-            <Image
-              source={{ uri: USER.image }}
-              style={{ height: 50, width: 50, borderRadius: 45 }}
-            />
-            <View>
-              <LabelText
-                title="Welcome back 🔥"
-                style={{ color: colors.textSecondary }}
-              />
-              <LabelText
-                title={USER.name}
-                style={{ ...globalStyles.font16Semibold, fontSize: 18 }}
-              />
+    <ScreenLayout translucent backgroundColor={inScreenColors.background}>
+      <View style={{ flex: 1 }}>
+        <View
+          style={{
+            height: screenW,
+            width: screenW,
+            ...globalStyles.allCenter,
+            // backgroundColor: "green",
+          }}
+        >
+          <View
+            style={{
+              width: screenW,
+              height: screenW,
+              alignSelf: "center",
+              //   backgroundColor: "red",
+              transform: [{ rotateZ: "-35deg" }],
+              ...globalStyles.allCenter,
+            }}
+          >
+            <View style={{ ...globalStyles.flexRow }}>
+              <View style={styles.leftCircle} />
+              <View style={styles.rightCircle} />
             </View>
           </View>
-          <Pressable style={styles.bellContainer}>
-            <Fontisto name="bell" size={18} color={colors.iconPrimary} />
-            <View style={styles.bellBadge} />
-          </Pressable>
-        </View>
-        {/* credit card section */}
-        <Vspacer size={10} />
-        <View>
-          <View style={{ paddingHorizontal: 20 }}>
-            <LabelText
-              title="Credit Card"
-              style={{
-                ...globalStyles.font20Medium,
 
-                color: screenColors.textSecondary,
+          <BlurView
+            intensity={100}
+            tint="prominent"
+            style={styles.card}
+            experimentalBlurMethod="dimezisBlurView"
+          >
+            <View style={{ ...globalStyles.flexRowBtw }}>
+              <Image
+                source={imageIcons.visaIcon}
+                style={{ width: 50, aspectRatio: 1 }}
+              />
+            </View>
+
+            <LabelText
+              title={formatCardNumber(CARD_NUMBER)}
+              style={{
+                color: "#fff",
+                ...globalStyles.font20Semibold,
+                fontFamily: "PlayRegular",
+                fontSize: 22,
+              }}
+            />
+            <View style={{ ...globalStyles.flexRowBtw }}>
+              <LabelText
+                title="05/26"
+                style={{
+                  color: "#fff",
+                  ...globalStyles.font20Semibold,
+                  fontFamily: "PlayRegular",
+                  fontSize: 22,
+                }}
+              />
+              <Pressable style={styles.cvvBtn}>
+                <LabelText
+                  title="Show CVV"
+                  style={{
+                    color: "#fff",
+                    fontFamily: "PlayRegular",
+                    fontSize: 12,
+                  }}
+                />
+              </Pressable>
+            </View>
+          </BlurView>
+
+          <View style={styles.headerCont}>
+            <AntDesign
+              name="close"
+              size={15}
+              color={inScreenColors.iconPrimary}
+            />
+
+            <LabelText
+              title="Your Wallet"
+              style={{
+                ...globalStyles.font16Semibold,
+                color: inScreenColors.textPrimary,
               }}
             />
           </View>
-          <Vspacer size={5} />
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ paddingHorizontal: 20 }}
+          <View style={styles.indicators}>
+            {[...Array(3)].map((_, index) => (
+              <View
+                key={index}
+                style={{
+                  ...styles.indicator,
+                  backgroundColor:
+                    index == currentIndex ? "#fff" : inScreenColors.card,
+                }}
+              />
+            ))}
+          </View>
+        </View>
+        <View
+          style={{ ...globalStyles.flexRow, paddingHorizontal: 20, gap: 20 }}
+        >
+          <View style={styles.balanceCont}>
+            <View style={{ flex: 1 }}>
+              <LabelText
+                title="Balance"
+                style={{ color: inScreenColors.textSecondary, fontSize: 12 }}
+              />
+              <Vspacer size={3} />
+              <Text
+                style={{
+                  ...globalStyles.font20Semibold,
+                  fontSize: 24,
+                  color: inScreenColors.textPrimary,
+                }}
+              >
+                <Text style={{ fontSize: 14 }}>$</Text>
+                {BALANCE.toLocaleString("en-US", { maximumFractionDigits: 2 })}
+              </Text>
+            </View>
+            <Feather
+              name="trending-up"
+              size={24}
+              color={inScreenColors.positive}
+            />
+          </View>
+          <View style={styles.settingsCont}>
+            <Entypo name="shield" size={30} color={inScreenColors.primary} />
+            <Vspacer size={5} />
+            <LabelText
+              title="Settings"
+              style={{ color: inScreenColors.textPrimary, fontSize: 10 }}
+            />
+          </View>
+        </View>
+        <Vspacer size={15} />
+        <View style={{ flex: 1, paddingHorizontal: 20 }}>
+          <View
+            style={{
+              flex: 1,
+              borderRadius: 20,
+              backgroundColor: inScreenColors.card,
+              //   padding: 15,
+            }}
           >
-            <View style={{ ...globalStyles.flexRow, gap: 15 }}>
-              {cards.map((item, index) => (
-                <Pressable key={item.id} style={styles.cardItem}>
-                  <View
-                    style={{
-                      ...globalStyles.flexRowBtw,
-                      gap: 10,
-                    }}
-                  >
-                    <Pressable style={styles.currencyContainer}>
-                      <Image
-                        style={{ height: 25, width: 25, borderRadius: 30 }}
-                        source={{ uri: item.flag }}
-                      />
-                      <LabelText
-                        title={item.currency}
-                        style={{
-                          ...globalStyles.font14Semibold,
-                          color: screenColors.textSecondary,
-                        }}
-                      />
-                      <View style={{ marginLeft: 3 }}>
-                        <Entypo
-                          name="chevron-small-down"
-                          size={24}
-                          color={colors.iconPrimary}
-                        />
-                      </View>
-                    </Pressable>
-                    <View>
-                      <Image
-                        source={imageIcons.visaLogo}
-                        style={{ height: 30, width: 50, resizeMode: "contain" }}
-                      />
-                    </View>
-                  </View>
-                  <Vspacer size={10} />
-                  <View>
+            <Vspacer size={7.5} />
+            <View>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={{ gap: 10, paddingHorizontal: 15 }}
+              >
+                <View style={styles.searchIcon}>
+                  <Feather
+                    name="search"
+                    size={15}
+                    color={inScreenColors.iconSecondary}
+                  />
+                </View>
+                {filterBtns.map((item, index) => (
+                  <Pressable key={index} style={styles.filterBtn}>
                     <LabelText
-                      title="Your balance"
+                      title={item}
                       style={{
-                        color: colors.textSecondary,
+                        color: inScreenColors.textSecondary,
+                        fontSize: 12,
                       }}
                     />
-
-                    <View style={{ ...globalStyles.flexRow }}>
-                      <View style={{ flex: 1 }}>
+                  </Pressable>
+                ))}
+              </ScrollView>
+            </View>
+            <View style={{}}>
+              {transactions.map((txn, index) => (
+                <Pressable key={index} style={{ padding: 15 }}>
+                  {transactions[index].date !==
+                    transactions[index - 1]?.date && (
+                    <>
+                      <View style={{ ...globalStyles.flexRowBtw }}>
                         <LabelText
-                          title={
-                            item.symbol +
-                            item.balance.toLocaleString("en-US", {
-                              minimumFractionDigits: 2,
-                            })
-                          }
+                          title={txn.date}
                           style={{
-                            ...globalStyles.font18Bold,
-                            fontSize: 30,
-                            color: screenColors.textSecondary,
+                            fontSize: 10,
+                            color: inScreenColors.textSecondary,
+                          }}
+                        />
+                        <LabelText
+                          title={`${getTotalForDay(txn.date)}`}
+                          style={{
+                            fontSize: 12,
+                            color: inScreenColors.textSecondary,
                           }}
                         />
                       </View>
-                      <Pressable>
-                        <Feather
-                          name="eye-off"
-                          size={18}
-                          color={colors.iconSecondary}
+                      <Vspacer size={5} />
+                    </>
+                  )}
+                  <View
+                    style={{
+                      ...globalStyles.flexRow,
+                      gap: 10,
+                      alignItems: "flex-start",
+                    }}
+                  >
+                    <View style={{ flex: 1, ...globalStyles.flexRow, gap: 10 }}>
+                      <View
+                        style={{
+                          height: 40,
+                          width: 40,
+                          borderRadius: 5,
+                          backgroundColor: inScreenColors.background,
+                          ...globalStyles.allCenter,
+                        }}
+                      >
+                        {txn.type == "debit" && (
+                          <Feather
+                            name="arrow-down-left"
+                            size={15}
+                            color={inScreenColors.iconSecondary}
+                          />
+                        )}
+                        {txn.type == "credit" && (
+                          <Feather
+                            name="arrow-up-right"
+                            size={15}
+                            color={inScreenColors.iconSecondary}
+                          />
+                        )}
+                      </View>
+                      <View>
+                        <LabelText
+                          title={txn.title}
+                          style={{
+                            ...globalStyles.font14Semibold,
+                            color: inScreenColors.textPrimary,
+                            // fontSize: 15,
+                          }}
                         />
-                      </Pressable>
+                        <Vspacer size={3} />
+                        <LabelText
+                          title={txn.category}
+                          style={{
+                            fontSize: 10,
+                            color: inScreenColors.textSecondary,
+                          }}
+                        />
+                      </View>
                     </View>
-                  </View>
-                  <Vspacer size={8} />
-                  <View style={{ ...globalStyles.flexRow, gap: 10 }}>
-                    <View style={{ flex: 1 }}>
-                      <LabelText
-                        title="Account Number"
-                        style={{ color: colors.textSecondary, fontSize: 12 }}
-                      />
-                      <Vspacer size={2} />
-                      <LabelText
-                        title={maskLastFour(item.accountNumber.toString())}
-                        style={{
-                          ...globalStyles.font16Semibold,
-                        }}
-                      />
-                    </View>
-                    <View>
-                      <LabelText
-                        title="Valid thru"
-                        style={{
-                          color: colors.textSecondary,
-                          fontSize: 12,
-                          textAlign: "right",
-                        }}
-                      />
-                      <LabelText
-                        title={item.expiryDate}
-                        style={{
-                          ...globalStyles.font16Semibold,
-                          textAlign: "right",
-                        }}
-                      />
-                    </View>
+                    <LabelText
+                      title={
+                        (txn.type == "debit" ? "-" : "") +
+                        "$ " +
+                        txn.amount.toLocaleString()
+                      }
+                      style={{
+                        ...globalStyles.font14Semibold,
+                        color: inScreenColors.textPrimary,
+                        fontSize: 15,
+                      }}
+                    />
                   </View>
                 </Pressable>
               ))}
             </View>
-          </ScrollView>
-          <Vspacer size={10} />
-          <View
-            style={{ paddingHorizontal: 20, ...globalStyles.flexRow, gap: 10 }}
-          >
-            <Pressable style={styles.actionBtn}>
-              <View style={styles.actionBtnIconCont}>
-                <Feather
-                  name="arrow-up-right"
-                  size={18}
-                  color={screenColors.textSecondary}
-                />
-              </View>
-              <LabelText title="Send" style={styles.actionBtnTxt} />
-            </Pressable>
-            <Pressable style={styles.actionBtn}>
-              <View style={styles.actionBtnIconCont}>
-                <Feather
-                  name="arrow-down-left"
-                  size={18}
-                  color={screenColors.textSecondary}
-                />
-              </View>
-              <LabelText title="Receive" style={styles.actionBtnTxt} />
-            </Pressable>
-            <Pressable style={styles.actionBtn}>
-              <View style={styles.actionBtnIconCont}>
-                <Ionicons
-                  name="add-circle-outline"
-                  size={22}
-                  color={screenColors.textSecondary}
-                />
-              </View>
-              <LabelText title="Add Card" style={styles.actionBtnTxt} />
-            </Pressable>
-            <Pressable style={styles.actionBtn}>
-              <View style={styles.actionBtnIconCont}>
-                <Entypo
-                  name="dots-three-horizontal"
-                  size={18}
-                  color={screenColors.textSecondary}
-                />
-              </View>
-              <LabelText title="More" style={styles.actionBtnTxt} />
-            </Pressable>
           </View>
-          {/* sheet here */}
         </View>
-      </LinearGradient>
-
-      <BottomSheet
-        snapPoints={["27%"]}
-        enableDynamicSizing={false}
-        enablePanDownToClose={false}
-        ref={bottomSheetRef}
-        backgroundStyle={{ borderTopRightRadius: 30, borderTopLeftRadius: 30 }}
-        handleIndicatorStyle={{ width: 60, backgroundColor: screenColors.grey }}
-      >
-        <BottomSheetView style={{ flex: 1 }}>
-          <View style={{ ...globalStyles.flexRowBtw, paddingHorizontal: 20 }}>
-            <LabelText
-              title="Transactions"
-              style={{
-                ...globalStyles.font16Semibold,
-                fontSize: 18,
-                color: "#020f11",
-              }}
-            />
-            <LabelText
-              title="View all"
-              style={{
-                color: screenColors.textSecondary,
-                textDecorationLine: "underline",
-                fontSize: 12.5,
-              }}
-            />
-          </View>
-          <Vspacer size={3} />
-          {transactions.map((txn, index) => (
-            <View
-              key={txn.id}
-              style={{ paddingHorizontal: 20, paddingVertical: 15 }}
-            >
-              {index == 0 && (
-                <>
-                  <View style={{ ...globalStyles.flexRow, gap: 3 }}>
-                    <LabelText title="TODAY" style={{ fontSize: 10 }} />
-                  </View>
-                  <Vspacer size={7.5} />
-                </>
-              )}
-              <Pressable style={styles.transactionItemContainer}>
-                <View style={{ flex: 1, ...globalStyles.flexRow, gap: 10 }}>
-                  <View style={styles.transactionLeftIcon}>
-                    <Feather
-                      name="arrow-up-right"
-                      size={18}
-                      color={screenColors.textSecondary}
-                    />
-                  </View>
-                  <View style={{ gap: 3 }}>
-                    <LabelText
-                      title={"Transfer to " + txn.description}
-                      style={{
-                        ...globalStyles.font14Semibold,
-                        fontSize: 15.5,
-                      }}
-                    />
-                    <LabelText
-                      title={extractTime(txn.date)}
-                      style={{
-                        fontSize: 13.5,
-
-                        color: "#9A9A9A",
-                      }}
-                    />
-                  </View>
-                </View>
-                <View>
-                  <LabelText
-                    title={
-                      (txn.type == "receive" ? "+" : "-") +
-                      `$${txn.amount.toLocaleString("en-US", {
-                        maximumFractionDigits: 2,
-                      })}`
-                    }
-                    style={{
-                      ...globalStyles.font14Semibold,
-                      fontSize: 15.5,
-                      textAlign: "right",
-                    }}
-                  />
-                  <LabelText
-                    title={capitalizeFirstLetter(txn.type)}
-                    style={{
-                      fontSize: 13.5,
-                      color: "#9A9A9A",
-                      textAlign: "right",
-                    }}
-                  />
-                </View>
-              </Pressable>
-            </View>
-          ))}
-        </BottomSheetView>
-      </BottomSheet>
-    </View>
+      </View>
+    </ScreenLayout>
   );
 };
 
-export default HomeScreen;
+export default UiScreen__2;
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  bellContainer: {
-    height: 50,
-    width: 50,
-    borderRadius: 50,
-    backgroundColor: screenColors.card,
-    ...globalStyles.allCenter,
-  },
-  bellBadge: {
+  card: {
+    // width: '100%',
+    height: 230,
+    // borderRadius: 20,
+    padding: 20,
+
     position: "absolute",
-    height: 10,
-    width: 10,
-    borderRadius: 10,
-    backgroundColor: "#FF3B30",
-    right: 3,
-    top: 3,
-  },
-  cardItem: {
+    justifyContent: "space-between",
+
+    width: screenW - 40,
     borderRadius: 15,
-    backgroundColor: screenColors.card,
-    width: screenWidth * 0.8,
+    overflow: "hidden",
+
+    // backgroundColor: "rgba(86, 92, 101, 0.4)",
+    // backgroundColor: "rgba(61, 65, 71, 0.5)",
+    backgroundColor: "rgba(61, 65, 71, 0.2)",
+  },
+  leftCircle: {
+    height: LEFT_CIRCLE_SIZE,
+    width: LEFT_CIRCLE_SIZE,
+    borderRadius: LEFT_CIRCLE_SIZE,
+    backgroundColor: "#687BFF",
+  },
+  rightCircle: {
+    height: RIGHT_CIRCLE_SIZE,
+    width: RIGHT_CIRCLE_SIZE,
+    borderRadius: RIGHT_CIRCLE_SIZE,
+    backgroundColor: "#A8C6D3",
+  },
+  cvvBtn: {
+    paddingHorizontal: 10,
+    paddingVertical: 10,
+    backgroundColor: "#6F7682",
+    borderRadius: 5,
+  },
+  headerCont: {
+    position: "absolute",
+    ...globalStyles.flexRow,
+    gap: 10,
+    left: 20,
+    top: 35,
+  },
+  indicators: {
+    ...globalStyles.flexRow,
+    position: "absolute",
+    justifyContent: "center",
+    gap: 5,
+    bottom: 30,
+  },
+  indicator: {
+    height: 5,
+    width: 5,
+    borderRadius: 5,
+  },
+  balanceCont: {
+    borderRadius: 20,
+    backgroundColor: inScreenColors.card,
     padding: 15,
-    paddingVertical: 25,
-  },
-  currencyContainer: {
-    ...globalStyles.flexRow,
-    gap: 8,
-    // backgroundColor: screenColors.grey,
-    backgroundColor: "#F5F5F5",
-    padding: 10,
-    paddingVertical: 8,
-    borderRadius: 50,
-  },
-  actionBtn: {
-    // height: 85,
-    paddingVertical: 20,
     flex: 1,
-    borderRadius: 10,
-    backgroundColor: screenColors.card,
-    ...globalStyles.allCenter,
-    gap: 8,
-  },
-  actionBtnIconCont: {
-    height: 35,
-    width: 35,
-    borderRadius: 40,
-    ...globalStyles.allCenter,
-    backgroundColor: screenColors.lightGrey,
-  },
-  actionBtnTxt: {
-    ...globalStyles.font14Medium,
-    fontSize: 12.5,
-    color: screenColors.textSecondary,
-  },
-  transactionItemContainer: {
     ...globalStyles.flexRow,
-    gap: 15,
-    // paddingHorizontal: 20,
-    // paddingVertical: 15,
+    alignItems: "flex-start",
+    height: 100,
   },
-  transactionLeftIcon: {
-    height: 40,
-    width: 40,
-    borderRadius: 40,
-    backgroundColor: screenColors.lightGrey,
+  settingsCont: {
+    borderRadius: 20,
+    backgroundColor: inScreenColors.card,
+    padding: 15,
+    paddingHorizontal: 20,
+    height: 100,
     ...globalStyles.allCenter,
+  },
+  searchIcon: {
+    height: 30,
+    width: 30,
+    borderRadius: 50,
+    borderWidth: 0.5,
+    borderColor: inScreenColors.iconSecondary,
+    ...globalStyles.allCenter,
+  },
+  filterBtn: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 50,
+    borderWidth: 0.5,
+    borderColor: inScreenColors.iconSecondary,
   },
 });
